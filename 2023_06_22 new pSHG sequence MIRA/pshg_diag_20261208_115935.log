@@ -1,0 +1,191 @@
+    0.021  SESSION.START           log=D:\1_software\Experimental control software\2023_06_22 new pSHG sequence MIRA\pshg_diag_20261208_115935.log  csv=D:\1_software\Experimental control software\2023_06_22 new pSHG sequence MIRA\pshg_diag_20261208_115935.csv  file=2023_06_22 new pSHG sequence MIRA.xlsx  drain_stale=True
+    0.066  ELL.QUERY               cmd=0in  reply='0IN0E1140051420211501016800023000\r\n'
+    0.162  ELL.QUERY               cmd=2in  reply='2IN0E1140064920211501016800023000\r\n'
+    0.802  ELL.QUERY               cmd=0ho  reply='0POFFFFFFFE\r\n'
+    1.474  ELL.QUERY               cmd=2ho  reply='2PO00000001\r\n'
+    1.506  ELL.QUERY               cmd=0gp  reply='0POFFFFFFFD\r\n'
+    1.570  ELL.QUERY               cmd=2gp  reply='2POFFFFFFFC\r\n'
+    2.592  LOOP.START            
+    3.600  FRAME.START             frame=1  hwp=20  qwp=155
+    3.601  ELL.TX                  addr=0  deg=20  hex=00001F1C  cmd=0ma00001F1C
+    3.794  ELL.RX                  addr=0  line=0PO00001F19  raw=b'0PO00001F19\r\n'
+    3.797  ELL.DONE                addr=0  pos=19.99  dt=0.194  lines=1  leftover=0
+    3.799  ELL.TX                  addr=2  deg=155  hex=0000F11C  cmd=2ma0000F11C
+    4.387  ELL.RX                  addr=2  line=2PO0000F11B  raw=b'2PO0000F11B\r\n'
+    4.390  ELL.DONE                addr=2  pos=155.0  dt=0.588  lines=1  leftover=0
+    4.794  ARD.TRIG                frame=1  attempt=1
+    4.857  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+    4.873  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+    5.049  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.193
+    5.050  ARD.FRAME_DONE          frame=1  attempt=1  dt=0.194  leftover=0
+    5.052  FRAME.END               frame=1  t_total=1.452  t_hwp=0.198  t_qwp=0.595  t_trig=0.258  attempts=1  flags=ok
+    5.054  FRAME.START             frame=2  hwp=18  qwp=143
+    5.055  ELL.TX                  addr=0  deg=18  hex=00001C00  cmd=0ma00001C00
+    5.186  ELL.RX                  addr=0  line=0PO00001BFD  raw=b'0PO00001BFD\r\n'
+    5.187  ELL.DONE                addr=0  pos=17.99  dt=0.13  lines=1  leftover=0
+    5.188  ELL.TX                  addr=2  deg=143  hex=0000DE72  cmd=2ma0000DE72
+    5.410  ELL.RX                  addr=2  line=2PO0000DE71  raw=b'2PO0000DE71\r\n'
+    5.411  ELL.DONE                addr=2  pos=143.0  dt=0.222  lines=1  leftover=0
+    5.823  ARD.TRIG                frame=2  attempt=1
+    5.887  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.001
+    5.902  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+    6.081  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.195
+    6.083  ARD.FRAME_DONE          frame=2  attempt=1  dt=0.197  leftover=0
+    6.084  FRAME.END               frame=2  t_total=1.03  t_hwp=0.133  t_qwp=0.224  t_trig=0.261  attempts=1  flags=ok
+    6.086  FRAME.START             frame=3  hwp=27  qwp=138
+    6.088  ELL.TX                  addr=0  deg=27  hex=00002A00  cmd=0ma00002A00
+    6.178  ELL.RX                  addr=0  line=0PO000029FD  raw=b'0PO000029FD\r\n'
+    6.180  ELL.DONE                addr=0  pos=26.99  dt=0.091  lines=1  leftover=0
+    6.180  ELL.TX                  addr=2  deg=138  hex=0000D6AB  cmd=2ma0000D6AB
+    6.306  ELL.RX                  addr=2  line=2PO0000D6AC  raw=b'2PO0000D6AC\r\n'
+    6.309  ELL.DONE                addr=2  pos=138.0  dt=0.127  lines=1  leftover=0
+    6.713  ARD.TRIG                frame=3  attempt=1
+    6.776  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+    6.792  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+    6.970  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.194
+    6.972  ARD.FRAME_DONE          frame=3  attempt=1  dt=0.196  leftover=0
+    6.973  FRAME.END               frame=3  t_total=0.886  t_hwp=0.093  t_qwp=0.131  t_trig=0.26  attempts=1  flags=ok
+    6.975  FRAME.START             frame=4  hwp=40  qwp=143
+    6.977  ELL.TX                  addr=0  deg=40  hex=00003E39  cmd=0ma00003E39
+    7.186  ELL.RX                  addr=0  line=0PO00003E36  raw=b'0PO00003E36\r\n'
+    7.188  ELL.DONE                addr=0  pos=39.99  dt=0.21  lines=1  leftover=0
+    7.189  ELL.TX                  addr=2  deg=143  hex=0000DE72  cmd=2ma0000DE72
+    7.459  ELL.RX                  addr=2  line=2PO0000DE73  raw=b'2PO0000DE73\r\n'
+    7.461  ELL.DONE                addr=2  pos=143.0  dt=0.27  lines=1  leftover=0
+    7.879  ARD.TRIG                frame=4  attempt=1
+    7.943  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+    7.959  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+    8.137  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.194
+    8.138  ARD.FRAME_DONE          frame=4  attempt=1  dt=0.195  leftover=0
+    8.139  FRAME.END               frame=4  t_total=1.164  t_hwp=0.213  t_qwp=0.274  t_trig=0.261  attempts=1  flags=ok
+    8.141  FRAME.START             frame=5  hwp=55  qwp=155
+    8.142  ELL.TX                  addr=0  deg=55  hex=0000558E  cmd=0ma0000558E
+    8.371  ELL.RX                  addr=0  line=0PO0000558B  raw=b'0PO0000558B\r\n'
+    8.377  ELL.DONE                addr=0  pos=54.99  dt=0.234  lines=1  leftover=0
+    8.381  ELL.TX                  addr=2  deg=155  hex=0000F11C  cmd=2ma0000F11C
+    8.706  ELL.RX                  addr=2  line=2PO0000F119  raw=b'2PO0000F119\r\n'
+    8.709  ELL.DONE                addr=2  pos=154.99  dt=0.323  lines=1  leftover=0
+    9.112  ARD.TRIG                frame=5  attempt=1
+    9.176  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+    9.192  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+    9.368  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.192
+    9.369  ARD.FRAME_DONE          frame=5  attempt=1  dt=0.193  leftover=0
+    9.371  FRAME.END               frame=5  t_total=1.231  t_hwp=0.239  t_qwp=0.331  t_trig=0.26  attempts=1  flags=ok
+    9.374  FRAME.START             frame=6  hwp=67  qwp=168
+    9.375  ELL.TX                  addr=0  deg=67  hex=00006839  cmd=0ma00006839
+    9.523  ELL.RX                  addr=0  line=0PO00006838  raw=b'0PO00006838\r\n'
+    9.525  ELL.DONE                addr=0  pos=67.0  dt=0.148  lines=1  leftover=0
+    9.527  ELL.TX                  addr=2  deg=168  hex=00010555  cmd=2ma00010555
+    9.907  ELL.RX                  addr=2  line=2PO00010556  raw=b'2PO00010556\r\n'
+    9.912  ELL.DONE                addr=2  pos=168.0  dt=0.384  lines=1  leftover=0
+   10.331  ARD.TRIG                frame=6  attempt=1
+   10.395  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.001
+   10.410  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   10.591  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.197
+   10.592  ARD.FRAME_DONE          frame=6  attempt=1  dt=0.199  leftover=0
+   10.594  FRAME.END               frame=6  t_total=1.22  t_hwp=0.151  t_qwp=0.389  t_trig=0.263  attempts=1  flags=ok
+   10.598  FRAME.START             frame=7  hwp=78  qwp=178
+   10.600  ELL.TX                  addr=0  deg=78  hex=00007955  cmd=0ma00007955
+   10.787  ELL.RX                  addr=0  line=0PO00007952  raw=b'0PO00007952\r\n'
+   10.788  ELL.DONE                addr=0  pos=77.99  dt=0.187  lines=1  leftover=0
+   10.789  ELL.TX                  addr=2  deg=178  hex=000114E4  cmd=2ma000114E4
+   11.171  ELL.RX                  addr=2  line=2PO000114E6  raw=b'2PO000114E6\r\n'
+   11.173  ELL.DONE                addr=2  pos=178.01  dt=0.382  lines=1  leftover=0
+   11.585  ARD.TRIG                frame=7  attempt=1
+   11.649  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+   11.665  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   11.840  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.191
+   11.841  ARD.FRAME_DONE          frame=7  attempt=1  dt=0.192  leftover=0
+   11.843  FRAME.END               frame=7  t_total=1.245  t_hwp=0.19  t_qwp=0.385  t_trig=0.258  attempts=1  flags=ok
+   11.846  FRAME.START             frame=8  hwp=91  qwp=186
+   11.859  ELL.TX                  addr=0  deg=91  hex=00008D8E  cmd=0ma00008D8E
+   12.083  ELL.RX                  addr=0  line=0PO00008D8E  raw=b'0PO00008D8E\r\n'
+   12.085  ELL.DONE                addr=0  pos=91.0  dt=0.225  lines=1  leftover=0
+   12.087  ELL.TX                  addr=2  deg=186  hex=00012155  cmd=2ma00012155
+   12.387  ELL.RX                  addr=2  line=2PO00012153  raw=b'2PO00012153\r\n'
+   12.389  ELL.DONE                addr=2  pos=185.99  dt=0.3  lines=1  leftover=0
+   12.800  ARD.TRIG                frame=8  attempt=1
+   12.864  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+   12.880  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   13.056  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.193
+   13.058  ARD.FRAME_DONE          frame=8  attempt=1  dt=0.194  leftover=0
+   13.058  FRAME.END               frame=8  t_total=1.213  t_hwp=0.227  t_qwp=0.306  t_trig=0.258  attempts=1  flags=ok
+   13.060  FRAME.START             frame=9  hwp=102  qwp=186
+   13.062  ELL.TX                  addr=0  deg=102  hex=00009EAB  cmd=0ma00009EAB
+   13.316  ELL.RX                  addr=0  line=0PO00009EAB  raw=b'0PO00009EAB\r\n'
+   13.319  ELL.DONE                addr=0  pos=102.0  dt=0.256  lines=1  leftover=0
+   13.322  ELL.TX                  addr=2  deg=186  hex=00012155  cmd=2ma00012155
+   13.427  ELL.RX                  addr=2  line=2PO00012153  raw=b'2PO00012153\r\n'
+   13.429  ELL.DONE                addr=2  pos=185.99  dt=0.104  lines=1  leftover=0
+   13.833  ARD.TRIG                frame=9  attempt=1
+   13.898  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+   13.914  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   14.088  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.191
+   14.090  ARD.FRAME_DONE          frame=9  attempt=1  dt=0.192  leftover=0
+   14.091  FRAME.END               frame=9  t_total=1.031  t_hwp=0.261  t_qwp=0.108  t_trig=0.258  attempts=1  flags=ok
+   14.093  FRAME.START             frame=10  hwp=106  qwp=178
+   14.094  ELL.TX                  addr=0  deg=106  hex=0000A4E4  cmd=0ma0000A4E4
+   14.308  ELL.RX                  addr=0  line=0PO0000A4E2  raw=b'0PO0000A4E2\r\n'
+   14.312  ELL.DONE                addr=0  pos=106.0  dt=0.216  lines=1  leftover=0
+   14.318  ELL.TX                  addr=2  deg=178  hex=000114E4  cmd=2ma000114E4
+   14.468  ELL.RX                  addr=2  line=2PO000114E6  raw=b'2PO000114E6\r\n'
+   14.472  ELL.DONE                addr=2  pos=178.01  dt=0.149  lines=1  leftover=0
+   14.888  ARD.TRIG                frame=10  attempt=1
+   14.952  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+   14.968  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   15.145  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.193
+   15.147  ARD.FRAME_DONE          frame=10  attempt=1  dt=0.194  leftover=0
+   15.148  FRAME.END               frame=10  t_total=1.055  t_hwp=0.224  t_qwp=0.158  t_trig=0.26  attempts=1  flags=ok
+   15.151  FRAME.START             frame=11  hwp=106  qwp=167
+   15.152  ELL.TX                  addr=0  deg=106  hex=0000A4E4  cmd=0ma0000A4E4
+   15.203  ELL.RX                  addr=0  line=0PO0000A4E6  raw=b'0PO0000A4E6\r\n'
+   15.205  ELL.DONE                addr=0  pos=106.01  dt=0.052  lines=1  leftover=0
+   15.206  ELL.TX                  addr=2  deg=167  hex=000103C7  cmd=2ma000103C7
+   15.492  ELL.RX                  addr=2  line=2PO000103C6  raw=b'2PO000103C6\r\n'
+   15.494  ELL.DONE                addr=2  pos=167.0  dt=0.287  lines=1  leftover=0
+   15.900  ARD.TRIG                frame=11  attempt=1
+   15.964  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.001
+   15.979  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   16.157  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.193
+   16.158  ARD.FRAME_DONE          frame=11  attempt=1  dt=0.195  leftover=0
+   16.160  FRAME.END               frame=11  t_total=1.009  t_hwp=0.054  t_qwp=0.291  t_trig=0.259  attempts=1  flags=ok
+   16.161  FRAME.START             frame=12  hwp=105  qwp=155
+   16.163  ELL.TX                  addr=0  deg=105  hex=0000A355  cmd=0ma0000A355
+   16.339  ELL.RX                  addr=0  line=0PO0000A355  raw=b'0PO0000A355\r\n'
+   16.341  ELL.DONE                addr=0  pos=105.0  dt=0.176  lines=1  leftover=0
+   16.342  ELL.TX                  addr=2  deg=155  hex=0000F11C  cmd=2ma0000F11C
+   16.820  ELL.RX                  addr=2  line=2PO0000F11C  raw=b'2PO0000F11C\r\n'
+   16.824  ELL.DONE                addr=2  pos=155.0  dt=0.48  lines=1  leftover=0
+   17.231  ARD.TRIG                frame=12  attempt=1
+   17.295  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+   17.311  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   17.487  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.192
+   17.488  ARD.FRAME_DONE          frame=12  attempt=1  dt=0.193  leftover=0
+   17.489  FRAME.END               frame=12  t_total=1.327  t_hwp=0.18  t_qwp=0.485  t_trig=0.258  attempts=1  flags=ok
+   17.491  FRAME.START             frame=13  hwp=104  qwp=143
+   17.492  ELL.TX                  addr=0  deg=104  hex=0000A1C7  cmd=0ma0000A1C7
+   17.619  ELL.RX                  addr=0  line=0PO0000A1C4  raw=b'0PO0000A1C4\r\n'
+   17.621  ELL.DONE                addr=0  pos=103.99  dt=0.128  lines=1  leftover=0
+   17.622  ELL.TX                  addr=2  deg=143  hex=0000DE72  cmd=2ma0000DE72
+   17.955  ELL.RX                  addr=2  line=2PO0000DE6F  raw=b'2PO0000DE6F\r\n'
+   17.957  ELL.DONE                addr=2  pos=142.99  dt=0.335  lines=1  leftover=0
+   18.372  ARD.TRIG                frame=13  attempt=1
+   18.436  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+   18.452  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   18.631  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.195
+   18.632  ARD.FRAME_DONE          frame=13  attempt=1  dt=0.196  leftover=0
+   18.633  FRAME.END               frame=13  t_total=1.142  t_hwp=0.13  t_qwp=0.336  t_trig=0.262  attempts=1  flags=ok
+   18.635  FRAME.START             frame=14  hwp=112  qwp=137
+   18.636  ELL.TX                  addr=0  deg=112  hex=0000AE39  cmd=0ma0000AE39
+   18.884  ELL.RX                  addr=0  line=0PO0000AE39  raw=b'0PO0000AE39\r\n'
+   18.885  ELL.DONE                addr=0  pos=112.0  dt=0.248  lines=1  leftover=0
+   18.886  ELL.TX                  addr=2  deg=137  hex=0000D51C  cmd=2ma0000D51C
+   19.219  ELL.RX                  addr=2  line=2PO0000D51A  raw=b'2PO0000D51A\r\n'
+   19.223  ELL.DONE                addr=2  pos=136.99  dt=0.336  lines=1  leftover=0
+   19.629  ARD.TRIG                frame=14  attempt=1
+   19.691  ARD.RX                  msg=TRIGGERED  raw=b'TRIGGERED\r\n'  t=0.0
+   19.707  ARD.RX                  msg=ARMED  raw=b'ARMED\r\n'  t=0.016
+   19.884  ARD.RX                  msg=FRAME_DONE  raw=b'FRAME_DONE\r\n'  t=0.193
+   19.885  ARD.FRAME_DONE          frame=14  attempt=1  dt=0.194  leftover=0
+   19.887  FRAME.END               frame=14  t_total=1.252  t_hwp=0.25  t_qwp=0.339  t_trig=0.258  attempts=1  flags=ok
+   19.891  LOOP.END              
