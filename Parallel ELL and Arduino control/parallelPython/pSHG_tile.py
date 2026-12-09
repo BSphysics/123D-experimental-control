@@ -55,8 +55,8 @@ import pSHG_acquisition_MIRA_v03 as p      # waveplates, Arduino, sequence, logg
 # =============================================================================
 # TILING CONFIG
 # =============================================================================
-N_COLS = 7                  # tiles along x
-N_ROWS = 7                  # tiles along y
+N_COLS = 5                  # tiles along x
+N_ROWS = 5                  # tiles along y
 STEP_UM = 100.0             # centre-to-centre spacing (250 um FOV -> 100 um overlap)
 X_SIGN = -1                 # +1/-1: which way columns advance on the stage
 Y_SIGN = -1                 # +1/-1: which way rows advance on the stage
