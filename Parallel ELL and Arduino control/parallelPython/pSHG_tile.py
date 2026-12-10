@@ -49,6 +49,7 @@ import datetime
 import os
 import tempfile
 import time
+import urllib.request
 
 import pSHG_acquisition_MIRA_v03 as p      # waveplates, Arduino, sequence, logging
 
@@ -56,10 +57,12 @@ import pSHG_acquisition_MIRA_v03 as p      # waveplates, Arduino, sequence, logg
 # TILING CONFIG
 # =============================================================================
 N_COLS = 5                  # tiles along x
-N_ROWS = 5                  # tiles along y
-STEP_UM = 100.0             # centre-to-centre spacing (250 um FOV -> 100 um overlap)
+N_ROWS = 13                 # tiles along y
+STEP_UM = 200.0             # centre-to-centre spacing; overlap = field of view - step
 X_SIGN = -1                 # +1/-1: which way columns advance on the stage
 Y_SIGN = -1                 # +1/-1: which way rows advance on the stage
+                            # (-1/-1 on the Mira: grid runs right and down from the
+                            # first corner, like a page)
 ORIGIN_XYZ = None           # None = current stage position is tile r01_c01;
                             # or (x, y, z) in um to resume a run
 START_TILE = 1              # 1 = start from the beginning; k = resume at tile k
@@ -73,13 +76,36 @@ STAGE_TOL_UM = 2.0          # actual vs target position allowed
 MOVE_TIMEOUT_S = 90
 IDLE_TIMEOUT_S = 30         # after the last frame, wait this long for ScanImage
                             # to finish the LOOP
+POST_LOOP_WAIT_S = 3.0      # after ScanImage reports idle at the end of a tile, send it
+                            # nothing for this long before the next MOVE/SETSAVE.
+                            # MATLAB crash dumps (9-10 Dec) show ScanImage's DAQ data
+                            # callback crashing ~0.5 s after a LOOP ends; this lets
+                            # those last callbacks finish undisturbed. 0 = old behaviour.
 ARM_TIMEOUT_S = 90          # after LOOP, wait this long for ScanImage to arm
                             # (about 12 s on this system)
 FILE_STEM = 'pshg'          # ScanImage file stem inside each tile folder
 SERIAL_RECOVERIES = 3       # if a USB serial port drops out mid-tile: reopen it and
                             # redo the tile, up to this many times per tile
 REOPEN_TIMEOUT_S = 60       # how long to wait for Windows to bring a dropped port back
+STALL_RETRIES = 1           # if ScanImage stops taking frames mid-tile but is still
+                            # answering (seen 10 Dec: DAQmx error -88709 when it restarts
+                            # its tasks between frames): ABORT, set the partial folder
+                            # aside as rXX_cYY_stalledN and redo the tile from frame 1,
+                            # up to this many times per tile. 0 = abort the run instead.
+STALL_WAIT_S = 5.0          # pause after that ABORT before redoing the tile
+TRIG_TRIES = 2              # trigger attempts per frame before calling it a stall
+                            # (the single-tile script uses 4; more don't help once
+                            # ScanImage's acquisition has died)
 CONFIRM = True              # show the plan and wait for Enter before moving
+
+# --- notifications (ntfy.sh: free push messages to phone app / browser) ------
+# Subscribe in the ntfy app (Android/iOS) or at https://ntfy.sh/<topic> in a browser.
+# Anyone who knows the topic can read and post to it, so keep it hard to guess
+# and send nothing sensitive (messages say tile numbers and times only).
+# Test with:  python pSHG_tile.py --test-notify
+NTFY_TOPIC = 'mira123d-82f7d383'   # None or '' = no notifications
+NTFY_SERVER = 'https://ntfy.sh'
+NTFY_TIMEOUT_S = 5          # never hold the run up longer than this per message
 
 # command/reply folder shared with pshg_tile_server.m
 SI_LINK_DIR = os.path.join(tempfile.gettempdir(), 'pshg_tile_link')
@@ -207,6 +233,30 @@ def plan_grid(x0, y0, z0):
     return tiles
 
 
+class TileStall(p.SequenceAbort):
+    """ScanImage stopped taking frames mid-tile but still answers commands."""
+
+
+def notify(title, message, priority='default', tags=''):
+    """Push a message to NTFY_TOPIC. Never raises: a network problem must not
+    affect the run. Returns True if the server accepted it."""
+    if not NTFY_TOPIC:
+        return False
+    try:
+        req = urllib.request.Request(
+            f"{NTFY_SERVER.rstrip('/')}/{NTFY_TOPIC}",
+            data=message.encode('utf-8'), method='POST',
+            headers={'Title': title.encode('ascii', 'replace').decode(),
+                     'Priority': priority, 'Tags': tags})
+        with urllib.request.urlopen(req, timeout=NTFY_TIMEOUT_S) as r:
+            ok = 200 <= r.status < 300
+        p.log('NOTIFY.SENT' if ok else 'NOTIFY.FAILED', title=title, status=r.status)
+        return ok
+    except Exception as e:                       # noqa: anything at all -> just log it
+        p.log('NOTIFY.FAILED', title=title, error=f'{type(e).__name__}: {e}')
+        return False
+
+
 def new_tile_folder(run_dir, row, col):
     """r03_c05, or r03_c05_2, _3 ... if that folder already holds TIFFs."""
     base = os.path.join(run_dir, f'r{row:02d}_c{col:02d}')
@@ -227,7 +277,8 @@ def main():
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
     si = None
     hw = dict(ell_ser=None, ard_ser=None, ell=None, ard=None)
-    current = dict(tile=None)
+    current = dict(tile=None, started=None, stalls=0, tiles_done=0, reason=None)
+    host = os.environ.get('COMPUTERNAME', 'Mira PC')
 
     def close_hw():
         for k in ('ell_ser', 'ard_ser'):
@@ -266,6 +317,7 @@ def main():
         period = p._num(s, 'frame_period')
         frame_s = period if period else p.FRAME_TIME_MAX_S
 
+        p.MAX_TRIG_TRIES = TRIG_TRIES
         origin = tuple(ORIGIN_XYZ) if ORIGIN_XYZ else si.pos()
         tiles = plan_grid(*origin)
         run_dir = RUN_DIR or os.path.join(orig[1], f'tiles_{stamp}')
@@ -274,7 +326,8 @@ def main():
         p.log('TILING.START', run_dir=run_dir, origin=origin, cols=N_COLS, rows=N_ROWS,
               step_um=STEP_UM, x_sign=X_SIGN, y_sign=Y_SIGN, start_tile=START_TILE,
               sequence_file=os.path.basename(p.fullFileName), states=len(sequence),
-              frame_period=period)
+              frame_period=period, post_loop_wait_s=POST_LOOP_WAIT_S,
+              trig_tries=TRIG_TRIES, stall_retries=STALL_RETRIES)
         p.log('SEQUENCE', n=len(sequence), states=sequence)
 
         todo = tiles[START_TILE - 1:]
@@ -290,6 +343,13 @@ def main():
         if CONFIRM:
             input('\nCheck the far corner is where you expect. Press Enter to start '
                   '(Ctrl+C to cancel) ... ')
+        current['started'] = time.time()
+        eta = datetime.datetime.now() + datetime.timedelta(minutes=est_min)
+        notify('Mira tiling started',
+               f'{len(todo)} tiles ({N_COLS}x{N_ROWS}, from tile {START_TILE}), '
+               f'expected to finish about {eta:%H:%M}.\n'
+               f'Run: {os.path.basename(run_dir)} on {host}.\n'
+               f'If no finish/abort message by then, go and look.', tags='microscope')
 
         # --- hardware ---------------------------------------------------------
         def open_hw():
@@ -337,6 +397,30 @@ def main():
             p.log('SERIAL.RECOVERED', tile=t['order'])
             print('*** Ports reopened and waveplates re-homed.')
 
+        def recover_stall(err, t, n):
+            """ScanImage stopped taking frames but still answers: stop the LOOP,
+            set this attempt's folder aside, and let the caller redo the tile."""
+            print(f'\n*** ScanImage stopped taking frames ({err}).\n'
+                  f'*** Aborting the LOOP and redoing tile {t["order"]} '
+                  f'(attempt {n + 1}) ...')
+            p.log('TILE.STALL', tile=t['order'], attempt=n, error=str(err))
+            p.beep(1)
+            si.cmd('ABORT', timeout=30)
+            si.wait_idle(IDLE_TIMEOUT_S)          # raises if ScanImage stays busy
+            time.sleep(STALL_WAIT_S)
+            folder = current.get('folder')
+            if folder and os.path.isdir(folder):
+                aside = f'{folder}_stalled{n}'
+                try:
+                    _retry(lambda: os.rename(folder, aside), timeout=10.0)
+                    p.log('TILE.SET_ASIDE', tile=t['order'], folder=os.path.basename(aside))
+                except OSError as e:
+                    # still locked: the retry simply gets the next free name (_2)
+                    p.log('TILE.SET_ASIDE_FAILED', tile=t['order'], error=str(e))
+            hw['ell'].drain()
+            hw['ard'].drain()
+            p.log('TILE.RETRY', order=t['order'], after_stall=n)
+
         open_hw()
 
         map_path = os.path.join(run_dir, 'tile_map.csv')
@@ -365,6 +449,7 @@ def main():
                 time.sleep(SETTLE_S)
 
                 folder = new_tile_folder(run_dir, t['row'], t['col'])
+                current['folder'] = folder
                 row['folder'] = os.path.relpath(folder, run_dir)
                 si.cmd(f'SETSAVE {FILE_STEM}|{folder}')
                 os.makedirs(folder, exist_ok=True)
@@ -381,8 +466,13 @@ def main():
                         st = si.cmd('STATE', timeout=5).partition(' ')[2]
                     except p.SequenceAbort:
                         st = 'no answer'
-                    raise p.SequenceAbort(f'{e} [ScanImage state then: {st}]')
+                    msg = f'{e} [ScanImage state then: {st}]'
+                    if str(e).startswith('No FRAME_DONE') and st.startswith('loop'):
+                        raise TileStall(msg)      # MATLAB alive: worth redoing the tile
+                    raise p.SequenceAbort(msg)
                 si.wait_idle(IDLE_TIMEOUT_S)
+                if POST_LOOP_WAIT_S > 0:
+                    time.sleep(POST_LOOP_WAIT_S)
                 row.update(trigger_retries=';'.join(map(str, retries)), status='ok')
                 p.log('TILE.END', order=t['order'], folder=row['folder'], retries=retries)
                 if retries:
@@ -400,27 +490,38 @@ def main():
             print(f"\n=== Tile {t['order']}/{len(tiles)}: r{t['row']:02d}_c{t['col']:02d} ===")
             p.log('TILE.START', **{k: t[k] for k in ('order', 'row', 'col', 'x', 'y', 'z')})
             recoveries = 0
+            stalls = 0
             while True:
                 try:
                     run_tile(t)
                     break
+                except TileStall as e:
+                    if stalls >= STALL_RETRIES:
+                        raise
+                    stalls += 1
+                    current['stalls'] += 1
+                    recover_stall(e, t, stalls)
                 except p.serial.SerialException as e:
                     if recoveries >= SERIAL_RECOVERIES:
                         raise
                     recoveries += 1
                     recover_serial(e, t)
                     p.log('TILE.RETRY', order=t['order'], after_serial_recovery=recoveries)
+            current['tiles_done'] += 1
         completed = True
         p.log('TILING.END', tiles=len(todo))
         print(f'\nAll {len(todo)} tiles done. Data in {run_dir}')
 
     except p.SequenceAbort as e:
+        current['reason'] = str(e)
         p.log('ABORT', reason=str(e))
         print(f'\n*** Tiling ABORTED: {e}')
     except (p.serial.SerialException, OSError) as e:
+        current['reason'] = f'serial/file error: {type(e).__name__}: {e}'
         p.log('ABORT', reason=f'{type(e).__name__}: {e}')
         print(f'\n*** Tiling ABORTED (serial/file error): {e}')
     except KeyboardInterrupt:
+        current['reason'] = 'stopped by user (Ctrl+C)'
         p.log('ABORT', reason='stopped by user')
         print('\n*** Tiling stopped by user')
     finally:
@@ -450,6 +551,30 @@ def main():
             si.close()
         if not completed:
             p.beep(3)
+        if current['started'] is not None:          # only once the run really began
+            mins = (time.time() - current['started']) / 60
+            n = current['stalls']
+            stall_txt = (f", {n} ScanImage stall(s), tile redone automatically"
+                         if n else '')
+            if n and not completed:
+                stall_txt = f' ({n} automatic tile redo(s) were tried first)'
+            if completed:
+                notify('Mira tiling finished',
+                       f"All {current['tiles_done']} tiles done in {mins:.0f} min{stall_txt}.\n"
+                       f'Run: {os.path.basename(run_dir)} on {host}.',
+                       tags='white_check_mark')
+            else:
+                t = current['tile']
+                where = (f"at tile {t['order']}/{len(tiles)} (r{t['row']:02d}_c{t['col']:02d})"
+                         if t else 'before the first tile')
+                notify('Mira tiling STOPPED',
+                       f"Stopped {where} after {mins:.0f} min: "
+                       f"{current['reason'] or 'unexpected error'}{stall_txt}.\n"
+                       f"{current['tiles_done']} tiles completed. "
+                       f"Resume with START_TILE = {t['order'] if t else START_TILE} "
+                       f"(settings printed on the lab PC).\n"
+                       f'Run: {os.path.basename(run_dir)} on {host}.',
+                       priority='high', tags='warning')
         p.log('SESSION.END', completed=completed)
         for fh in (map_fh, p._logfile):
             if fh:
@@ -463,4 +588,13 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if '--test-notify' in sys.argv[1:]:
+        if not NTFY_TOPIC:
+            sys.exit('NTFY_TOPIC is not set')
+        ok = notify('Mira tiling: test', 'Test message from pSHG_tile.py. '
+                    'If you can read this, notifications work.', tags='bell')
+        print(f'Sent to {NTFY_SERVER}/{NTFY_TOPIC}' if ok else
+              'FAILED to send (see the error above / is outbound HTTPS blocked?)')
+    else:
+        main()
